@@ -11,8 +11,13 @@ Als gehostete Version: [https://asciidisco.github.io/awb2ics/](https://asciidisc
 
 ## Install
 
+Benötigt Node.js >= 18.17. Keine weiteren Abhängigkeiten.
+
 ```
-npm i abfuhrkalender-awb-koeln -g
+git clone https://github.com/bkix/awb2ics.git
+cd awb2ics
+npm test            # optional
+node cli.js --help
 ```
 
 ## CLI
@@ -22,20 +27,29 @@ npm i abfuhrkalender-awb-koeln -g
 
   Options:
 
-    -h, --help                            output usage information
     -s, --street <street_name>            Ihr Straßenname
     -p, --plz <zipcode>                   Ihre Postleitzahl
     -n, --bn <building_number>            Ihre Hausnummer
-    -z, --hz <building_number_addition>   Ihr Hausnummernzusatz  
+    -z, --hz <building_number_addition>   Ihr Hausnummernzusatz
     -y, --year <year>                     Jahr der Abfuhrtermine
+    -h, --help                            Hilfe anzeigen
 ```
 
 ## Programmatically
 
+```js
+import { generateCalendar } from './index.js'
+
+const { ics, events } = await generateCalendar({
+  street: 'Venloer Str', buildingNumber: '1', plz: '50672', year: 2026
+})
 ```
-const awb2ics = require('abfuhrkalender-awb-koeln')
-awb2ics(street_name, building_number, year, zipcode, building_number_addition, (err, data) => {})
-```
+
+Die alte Callback-Variante `awb2ics(street, number, year, zip, addition, cb)` ist
+weiterhin der Default-Export von `index.js`.
+
+Die Termine werden als `Europe/Berlin`-Zeiten (mit VTIMEZONE) und mit stabilen UIDs
+geschrieben, ein erneuter Import aktualisiert also bestehende Einträge.
 
 ## Website
 
