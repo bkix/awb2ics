@@ -1,4 +1,5 @@
 import { generateCalendar } from './src/awb.js'
+import { binName } from './src/ics.js'
 
 const $ = (id) => document.getElementById(id)
 const form = $('form')
@@ -13,7 +14,8 @@ $('year').value = new Date().getFullYear()
 
 const reminderMode = $('reminder_mode')
 const syncReminderFields = () => {
-  $('reminder_before').hidden = reminderMode.value !== 'before'
+  $('reminder_before_amount').hidden = reminderMode.value !== 'before'
+  $('reminder_before_unit').hidden = reminderMode.value !== 'before'
   $('reminder_evening').hidden = reminderMode.value !== 'evening-before'
 }
 reminderMode.addEventListener('change', syncReminderFields)
@@ -30,6 +32,20 @@ const readReminder = () => {
 const setStatus = (message, isError = false) => {
   status.textContent = message
   status.className = isError ? 'error' : ''
+}
+
+const KNOWN_TYPES = ['grey', 'green', 'blue', 'yellow', 'brown', 'wertstoff']
+
+const renderSummary = (events) => {
+  const counts = new Map()
+  events.forEach((event) => counts.set(event.type, (counts.get(event.type) || 0) + 1))
+  const list = $('summary')
+  list.replaceChildren(...[...counts].map(([type, count]) => {
+    const item = document.createElement('li')
+    if (KNOWN_TYPES.includes(type)) item.className = type
+    item.textContent = `${binName(type)}: ${count}`
+    return item
+  }))
 }
 
 form.addEventListener('submit', async (event) => {
@@ -55,6 +71,7 @@ form.addEventListener('submit', async (event) => {
       reminder: readReminder()
     })
     result.value = ics
+    renderSummary(events)
     filename = `abfuhrkalender_${input.year.trim()}_${input.plz.trim()}_${street.building_number}.ics`
     resultSection.hidden = false
     setStatus(`${events.length} Termine für ${street.street_name} ${street.building_number}, ${street.zipcode} erstellt.`)
@@ -74,4 +91,14 @@ $('download').addEventListener('click', () => {
   link.click()
   link.remove()
   URL.revokeObjectURL(url)
+})
+
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(result.value)
+    setStatus('ICS-Inhalt in die Zwischenablage kopiert.')
+  } catch {
+    result.select()
+    setStatus('Kopieren nicht möglich – Text ist markiert, bitte mit Strg/Cmd+C kopieren.', true)
+  }
 })
