@@ -11,6 +11,22 @@ let filename = 'abfuhrkalender.ics'
 
 $('year').value = new Date().getFullYear()
 
+const reminderMode = $('reminder_mode')
+const syncReminderFields = () => {
+  $('reminder_before').hidden = reminderMode.value !== 'before'
+  $('reminder_evening').hidden = reminderMode.value !== 'evening-before'
+}
+reminderMode.addEventListener('change', syncReminderFields)
+syncReminderFields()
+
+const readReminder = () => {
+  if (reminderMode.value === 'before') {
+    return { type: 'before', amount: $('reminder_amount').value, unit: $('reminder_unit').value }
+  }
+  if (reminderMode.value === 'evening-before') return { type: 'evening-before', time: $('reminder_time').value }
+  return null
+}
+
 const setStatus = (message, isError = false) => {
   status.textContent = message
   status.className = isError ? 'error' : ''
@@ -33,7 +49,11 @@ form.addEventListener('submit', async (event) => {
   execButton.disabled = true
   setStatus('Termine werden bei der AWB Köln abgefragt …')
   try {
-    const { ics, events, street } = await generateCalendar(input)
+    const { ics, events, street } = await generateCalendar(input, {
+      startTime: $('start_time').value,
+      endTime: $('end_time').value,
+      reminder: readReminder()
+    })
     result.value = ics
     filename = `abfuhrkalender_${input.year.trim()}_${input.plz.trim()}_${street.building_number}.ics`
     resultSection.hidden = false
