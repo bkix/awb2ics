@@ -5,77 +5,113 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://www.awbkoeln.de; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light dark">
   <meta name="description" content="Erzeugt eine ICS-Datei mit den Abfuhrterminen der AWB Köln">
   <title>AWB Köln Abfuhrkalender als ICS</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main>
-    <h1>AWB Köln Abfuhrkalender</h1>
-    <p>Die Eingaben werden nur direkt an die AWB Köln gesendet. Diese Webseite speichert keine Daten.</p>
-    <p>Nach dem Erstellen kann die ICS-Datei heruntergeladen und in den Kalender der Wahl importiert werden.</p>
+  <header class="hero">
+    <div class="container">
+      <h1>🗑️ AWB Köln Abfuhrkalender</h1>
+      <p>Abfuhrtermine als ICS-Datei für Ihren Kalender – mit frei wählbarer Uhrzeit und Erinnerung.</p>
+    </div>
+  </header>
 
-    <form id="form" novalidate>
-      <label for="street_name">Straße</label>
-      <input type="text" id="street_name" name="street_name" required maxlength="100" autocomplete="street-address" placeholder="z.B. Venloer Str">
-
-      <label for="building_number">Hausnummer</label>
-      <input type="text" id="building_number" name="building_number" required inputmode="numeric" pattern="\d{1,5}" maxlength="5" placeholder="z.B. 1">
-
-      <label for="building_number_addition">Hausnummernzusatz (optional)</label>
-      <input type="text" id="building_number_addition" name="building_number_addition" maxlength="10" placeholder="z.B. a">
-
-      <label for="plz">PLZ</label>
-      <input type="text" id="plz" name="plz" required inputmode="numeric" pattern="\d{5}" maxlength="5" autocomplete="postal-code" placeholder="z.B. 50672">
-
-      <label for="year">Jahr</label>
-      <input type="number" id="year" name="year" required min="2000" max="2100">
-
-      <fieldset>
-        <legend>Zeitfenster des Termins</legend>
-        <label for="start_time">Beginn</label>
-        <input type="time" id="start_time" name="start_time" required value="06:00">
-        <label for="end_time">Ende</label>
-        <input type="time" id="end_time" name="end_time" required value="07:00">
-      </fieldset>
-
-      <fieldset>
-        <legend>Erinnerung</legend>
-        <label for="reminder_mode">Wann soll erinnert werden?</label>
-        <select id="reminder_mode" name="reminder_mode">
-          <option value="none">Keine Erinnerung</option>
-          <option value="before">Vor dem Termin</option>
-          <option value="evening-before">Am Vorabend</option>
-        </select>
-        <div id="reminder_before" hidden>
-          <label for="reminder_amount">Wie lange vorher?</label>
-          <input type="number" id="reminder_amount" name="reminder_amount" min="1" max="999" value="12">
-          <label for="reminder_unit">Einheit</label>
-          <select id="reminder_unit" name="reminder_unit">
-            <option value="minutes">Minuten</option>
-            <option value="hours" selected>Stunden</option>
-            <option value="days">Tage</option>
-          </select>
+  <main class="container">
+    <form id="form" class="card" novalidate>
+      <section>
+        <h2>Adresse</h2>
+        <div class="grid">
+          <div class="field wide">
+            <label for="street_name">Straße</label>
+            <input type="text" id="street_name" name="street_name" required maxlength="100" autocomplete="street-address" placeholder="z.B. Venloer Str">
+          </div>
+          <div class="field">
+            <label for="building_number">Hausnummer</label>
+            <input type="text" id="building_number" name="building_number" required inputmode="numeric" pattern="\d{1,5}" maxlength="5" placeholder="z.B. 1">
+          </div>
+          <div class="field">
+            <label for="building_number_addition">Zusatz <span class="hint">(optional)</span></label>
+            <input type="text" id="building_number_addition" name="building_number_addition" maxlength="10" placeholder="z.B. a">
+          </div>
+          <div class="field">
+            <label for="plz">PLZ</label>
+            <input type="text" id="plz" name="plz" required inputmode="numeric" pattern="\d{5}" maxlength="5" autocomplete="postal-code" placeholder="z.B. 50672">
+          </div>
+          <div class="field">
+            <label for="year">Jahr</label>
+            <input type="number" id="year" name="year" required min="2000" max="2100">
+          </div>
         </div>
-        <div id="reminder_evening" hidden>
-          <label for="reminder_time">Uhrzeit am Vorabend</label>
-          <input type="time" id="reminder_time" name="reminder_time" value="18:00">
-        </div>
-      </fieldset>
+      </section>
 
-      <button type="submit" id="exec">Kalender erstellen</button>
+      <section>
+        <h2>Zeitfenster des Termins</h2>
+        <div class="grid">
+          <div class="field">
+            <label for="start_time">Beginn</label>
+            <input type="time" id="start_time" name="start_time" required value="06:00">
+          </div>
+          <div class="field">
+            <label for="end_time">Ende</label>
+            <input type="time" id="end_time" name="end_time" required value="07:00">
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Erinnerung</h2>
+        <div class="grid">
+          <div class="field wide">
+            <label for="reminder_mode">Wann soll erinnert werden?</label>
+            <select id="reminder_mode" name="reminder_mode">
+              <option value="none">Keine Erinnerung</option>
+              <option value="before">Eine Zeit vor dem Termin</option>
+              <option value="evening-before">Am Vorabend zu einer festen Uhrzeit</option>
+            </select>
+          </div>
+          <div class="field" id="reminder_before_amount" hidden>
+            <label for="reminder_amount">Wie lange vorher?</label>
+            <input type="number" id="reminder_amount" name="reminder_amount" min="1" max="999" value="12">
+          </div>
+          <div class="field" id="reminder_before_unit" hidden>
+            <label for="reminder_unit">Einheit</label>
+            <select id="reminder_unit" name="reminder_unit">
+              <option value="minutes">Minuten</option>
+              <option value="hours" selected>Stunden</option>
+              <option value="days">Tage</option>
+            </select>
+          </div>
+          <div class="field" id="reminder_evening" hidden>
+            <label for="reminder_time">Uhrzeit am Vorabend</label>
+            <input type="time" id="reminder_time" name="reminder_time" value="18:00">
+          </div>
+        </div>
+      </section>
+
+      <button type="submit" id="exec" class="primary">Kalender erstellen</button>
     </form>
 
     <p id="status" role="status" aria-live="polite"></p>
 
-    <section id="result-section" hidden>
-      <button type="button" id="download">ICS herunterladen</button>
+    <section id="result-section" class="card" hidden>
+      <h2>Ergebnis</h2>
+      <ul id="summary" class="chips" aria-label="Termine pro Tonne"></ul>
+      <div class="actions">
+        <button type="button" id="download" class="primary">ICS herunterladen</button>
+        <button type="button" id="copy" class="secondary">In die Zwischenablage kopieren</button>
+      </div>
       <label for="result">Vorschau</label>
-      <textarea id="result" readonly rows="20"></textarea>
+      <textarea id="result" readonly rows="14" spellcheck="false"></textarea>
     </section>
-
-    <p><a href="https://github.com/bkix/awb2ics" rel="noopener noreferrer">GitHub Repository</a></p>
   </main>
+
+  <footer class="container">
+    <p>Die Eingaben werden nur direkt an die AWB Köln gesendet. Diese Webseite speichert keine Daten.
+      Nach dem Download die Datei im Kalender der Wahl importieren.</p>
+    <p><a href="https://github.com/bkix/awb2ics" rel="noopener noreferrer">GitHub Repository</a> · inoffiziell, nicht von der AWB Köln</p>
+  </footer>
   <script type="module" src="app.js"></script>
 </body>
 </html>
