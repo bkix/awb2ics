@@ -15,6 +15,11 @@ test('buildIcs writes Europe/Berlin local times and CRLF line endings', () => {
   assert.ok(!/[^\r]\n/.test(ics), 'bare LF found')
 })
 
+test('xmastree collections are named Tannenbaum', () => {
+  const ics = buildIcs([{ day: 12, month: 1, year: 2027, type: 'xmastree' }], { now: NOW })
+  assert.match(ics, /SUMMARY:Tannenbaum\r\n/)
+})
+
 test('buildIcs is deterministic and skips malformed events', () => {
   const events = [{ day: 3, month: 2, year: 2026, type: 'blue' }, { day: 'x', month: 2, year: 2026, type: 'blue' }]
   const a = buildIcs(events, { now: NOW })
