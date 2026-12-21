@@ -131,6 +131,7 @@ button:disabled { opacity: 0.6; cursor: progress; }
 .chips li.yellow { --chip: #e8c11c; }
 .chips li.brown { --chip: #8b5a2b; }
 .chips li.wertstoff { --chip: #e8a11c; }
+.chips li.xmastree { --chip: #1b6b3a; }
 
 footer { padding-bottom: 2rem; color: var(--muted); font-size: 0.85rem; }
 footer a { color: inherit; }
