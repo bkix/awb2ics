@@ -32,7 +32,16 @@ node cli.js --help
     -n, --bn <building_number>            Ihre Hausnummer
     -z, --hz <building_number_addition>   Ihr Hausnummernzusatz
     -y, --year <year>                     Jahr der Abfuhrtermine
+        --start <HH:MM>                   Beginn der Termine (Standard: 06:00)
+        --end <HH:MM>                     Ende der Termine (Standard: 07:00)
+        --reminder <spec>                 Erinnerung: none, 30m, 2h, 1d oder evening@18:00
     -h, --help                            Hilfe anzeigen
+```
+
+Beispiel: Termin von 06:00 bis 07:00, Erinnerung am Vorabend um 18:00:
+
+```
+node cli.js -s "Venloer Str" -n 1 -p 50672 -y 2026 --reminder evening@18:00 > abfuhr.ics
 ```
 
 ## Programmatically
@@ -40,9 +49,16 @@ node cli.js --help
 ```js
 import { generateCalendar } from './index.js'
 
-const { ics, events } = await generateCalendar({
-  street: 'Venloer Str', buildingNumber: '1', plz: '50672', year: 2026
-})
+const { ics, events } = await generateCalendar(
+  { street: 'Venloer Str', buildingNumber: '1', plz: '50672', year: 2026 },
+  {
+    startTime: '06:00',
+    endTime: '07:00',
+    // null | { type: 'before', amount: 2, unit: 'hours' | 'minutes' | 'days' }
+    //      | { type: 'evening-before', time: '18:00' }
+    reminder: { type: 'evening-before', time: '18:00' }
+  }
+)
 ```
 
 Die alte Callback-Variante `awb2ics(street, number, year, zip, addition, cb)` ist
