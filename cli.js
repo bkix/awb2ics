@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util'
 import { generateCalendar } from './src/awb.js'
+import { parseReminder, DEFAULT_START_TIME, DEFAULT_END_TIME } from './src/ics.js'
 
 const USAGE = `Usage: awb2ics <options> > my_cal.ics
 
@@ -9,6 +10,10 @@ Options:
   -n, --bn <building_number>            Ihre Hausnummer
   -z, --hz <building_number_addition>   Ihr Hausnummernzusatz
   -y, --year <year>                     Jahr der Abfuhrtermine
+      --start <HH:MM>                   Beginn der Termine (Standard: ${DEFAULT_START_TIME})
+      --end <HH:MM>                     Ende der Termine (Standard: ${DEFAULT_END_TIME})
+      --reminder <spec>                 Erinnerung: none, 30m, 2h, 1d oder evening@18:00
+                                        (Standard: none)
   -h, --help                            Hilfe anzeigen
 `
 
@@ -21,6 +26,9 @@ try {
       bn: { type: 'string', short: 'n' },
       hz: { type: 'string', short: 'z', default: '' },
       year: { type: 'string', short: 'y' },
+      start: { type: 'string', default: DEFAULT_START_TIME },
+      end: { type: 'string', default: DEFAULT_END_TIME },
+      reminder: { type: 'string', default: 'none' },
       help: { type: 'boolean', short: 'h' }
     }
   }))
@@ -41,6 +49,10 @@ try {
     buildingNumberAddition: values.hz,
     plz: values.plz,
     year: values.year
+  }, {
+    startTime: values.start,
+    endTime: values.end,
+    reminder: parseReminder(values.reminder)
   })
   process.stdout.write(ics)
 } catch (error) {
