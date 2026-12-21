@@ -1,30 +1,31 @@
 {
   "name": "abfuhrkalender-awb-koeln",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "description": "Generiert ICS Kalender Dateien von der AWB Koeln",
+  "type": "module",
   "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
   "repository": {
     "type": "git",
-    "url": "git://github.com/asciidisco/awb2ics.git"
+    "url": "git+https://github.com/bkix/awb2ics.git"
   },
   "scripts": {
-    "browser": "browserify script.js -t [ babelify --presets [ es2015 ] ] | uglifyjs -c > bundle.js"
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=18.17"
   },
   "author": "Sebastian Golasch <public@asciidisco.com> (http://asciidisco.com/)",
   "license": "MIT",
   "bin": {
     "awb2ics": "./bin/awb2ics"
   },
-  "devDependencies": {
-    "babel-preset-es2015": "6.24.1",
-    "babelify": "8.0.0",
-    "browserify": "14.5.0",
-    "uglifyjs": "2.4.11"
-  },
-  "dependencies": {
-    "babel-core": "6.26.0",
-    "commander": "2.12.2",
-    "icalendar": "0.7.1",
-    "node-uuid": "1.4.8"
-  }
+  "files": [
+    "bin",
+    "src",
+    "cli.js",
+    "index.js"
+  ]
 }
