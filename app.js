@@ -34,7 +34,7 @@ const setStatus = (message, isError = false) => {
   status.className = isError ? 'error' : ''
 }
 
-const KNOWN_TYPES = ['grey', 'green', 'blue', 'yellow', 'brown', 'wertstoff']
+const KNOWN_TYPES = ['grey', 'green', 'blue', 'yellow', 'brown', 'wertstoff', 'xmastree']
 
 const renderSummary = (events) => {
   const counts = new Map()
