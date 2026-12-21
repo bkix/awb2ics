@@ -71,6 +71,49 @@ export const parseTime = (value) => {
   return { hours: Number(match[1]), minutes: Number(match[2]) }
 }
 
+const REMINDER_UNITS = { minutes: 'M', hours: 'H', days: 'D' }
+const MAX_REMINDER_MINUTES = 28 * 24 * 60
+
+// Accepts null, { type: 'before', amount, unit } or { type: 'evening-before', time: 'HH:MM' }
+export const normalizeReminder = (reminder) => {
+  if (!reminder || reminder.type === 'none') return null
+  if (reminder.type === 'evening-before') {
+    return { type: 'evening-before', time: reminder.time, ...parseTime(reminder.time) }
+  }
+  if (reminder.type === 'before') {
+    const amount = Number(reminder.amount)
+    if (!Number.isInteger(amount) || amount < 1) throw new Error('Ungültige Erinnerung')
+    if (!REMINDER_UNITS[reminder.unit]) throw new Error('Ungültige Einheit für die Erinnerung')
+    const minutes = amount * { minutes: 1, hours: 60, days: 1440 }[reminder.unit]
+    if (minutes > MAX_REMINDER_MINUTES) throw new Error('Die Erinnerung darf höchstens 28 Tage vorher liegen')
+    return { type: 'before', amount, unit: reminder.unit }
+  }
+  throw new Error('Ungültige Erinnerung')
+}
+
+// Parses CLI style specs: "none", "30m", "2h", "1d" or "evening@18:00"
+export const parseReminder = (spec) => {
+  const text = String(spec).trim().toLowerCase()
+  if (text === '' || text === 'none') return null
+  const evening = /^evening@(\d{2}:\d{2})$/.exec(text)
+  if (evening) return normalizeReminder({ type: 'evening-before', time: evening[1] })
+  const before = /^(\d{1,4})([mhd])$/.exec(text)
+  if (before) {
+    const unit = { m: 'minutes', h: 'hours', d: 'days' }[before[2]]
+    return normalizeReminder({ type: 'before', amount: Number(before[1]), unit })
+  }
+  throw new Error(`Ungültige Erinnerung: ${spec} (z.B. none, 30m, 2h, 1d, evening@18:00)`)
+}
+
+// RFC 5545 TRIGGER value, relative to the event start
+const reminderTrigger = (reminder, start) => {
+  if (reminder.type === 'evening-before') {
+    const offset = 24 * 60 + start.hours * 60 + start.minutes - (reminder.hours * 60 + reminder.minutes)
+    return `-PT${offset}M`
+  }
+  return reminder.unit === 'days' ? `-P${reminder.amount}D` : `-PT${reminder.amount}${REMINDER_UNITS[reminder.unit]}`
+}
+
 const formatLocal = ({ year, month, day }, { hours, minutes }) =>
   `${pad(year, 4)}${pad(month)}${pad(day)}T${pad(hours)}${pad(minutes)}00`
 
@@ -93,6 +136,7 @@ export const buildIcs = (events, options = {}) => {
     endTime = DEFAULT_END_TIME,
     calendarName = 'Abfuhrkalender AWB Köln',
     uidSeed = 'awb',
+    reminder = null,
     now = new Date()
   } = options
   const start = parseTime(startTime)
@@ -100,6 +144,7 @@ export const buildIcs = (events, options = {}) => {
   if (end.hours * 60 + end.minutes <= start.hours * 60 + start.minutes) {
     throw new Error('Das Ende muss nach dem Beginn liegen')
   }
+  const alarm = normalizeReminder(reminder)
   const stamp = formatUtcStamp(now)
   const safeSeed = String(uidSeed).replace(/[^A-Za-z0-9-]/g, '')
 
@@ -123,9 +168,18 @@ export const buildIcs = (events, options = {}) => {
       `SUMMARY:${escapeText(binName(event.type))}`,
       `DTSTART;TZID=Europe/Berlin:${formatLocal(event, start)}`,
       `DTEND;TZID=Europe/Berlin:${formatLocal(event, end)}`,
-      'TRANSP:TRANSPARENT',
-      'END:VEVENT'
+      'TRANSP:TRANSPARENT'
     )
+    if (alarm) {
+      lines.push(
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${escapeText(binName(event.type))}`,
+        `TRIGGER:${reminderTrigger(alarm, start)}`,
+        'END:VALARM'
+      )
+    }
+    lines.push('END:VEVENT')
   })
 
   lines.push('END:VCALENDAR')
