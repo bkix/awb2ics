@@ -7,7 +7,7 @@ Abfuhrkalender ICS Generator für Köln AWB
 Da die Stadt Köln & die AWB Betriebe es seit Jahren nicht hinbekommen die Abfuhrtermine
 als [ICS anzubieten](https://www.offenedaten-koeln.de/anfragen/abfuhrtermine-im-ical-format), gibt es hier die inoffizielle Lösung.
 
-Als gehostete Version: [https://asciidisco.github.io/awb2ics/](https://asciidisco.github.io/awb2ics/)
+Als gehostete Version: [https://bkix.github.io/awb2ics/](https://bkix.github.io/awb2ics/) (Original: [asciidisco.github.io/awb2ics](https://asciidisco.github.io/awb2ics/))
 
 ## Install
 
@@ -53,8 +53,16 @@ geschrieben, ein erneuter Import aktualisiert also bestehende Einträge.
 
 ## Website
 
+Kein Build-Schritt nötig. Die Seite nutzt ES-Module und muss deshalb über HTTP
+ausgeliefert werden (ein Doppelklick auf `index.html` / `file://` funktioniert nicht):
+
 ```
-git clone git@github.com:asciidisco/awb2ics.git
-npm run browser
-open index.html 
+git clone https://github.com/bkix/awb2ics.git
+cd awb2ics
+python3 -m http.server 8000   # oder: npx serve
+open http://localhost:8000
 ```
+
+Der Workflow `.github/workflows/pages.yml` testet und veröffentlicht die Seite bei jedem
+Push auf `master` über GitHub Pages (Repository-Einstellungen → Pages → Source: *GitHub Actions*).
+Die Seite hat eine strenge Content-Security-Policy und spricht ausschließlich `www.awbkoeln.de` an.
