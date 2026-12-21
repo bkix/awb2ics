@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { buildIcs, foldLine, escapeText } from '../src/ics.js'
+import { buildIcs, foldLine, escapeText, parseReminder } from '../src/ics.js'
 import { generateCalendar, validateInput } from '../src/awb.js'
 
 const NOW = new Date('2026-01-01T00:00:00Z')
@@ -25,6 +25,40 @@ test('buildIcs is deterministic and skips malformed events', () => {
 test('buildIcs rejects bad or reversed times', () => {
   assert.throws(() => buildIcs([], { startTime: '25:00' }), /Uhrzeit/)
   assert.throws(() => buildIcs([], { startTime: '08:00', endTime: '07:00' }), /Ende/)
+})
+
+const EVENT = [{ day: 3, month: 2, year: 2026, type: 'grey' }]
+
+test('custom time range is applied', () => {
+  const ics = buildIcs(EVENT, { now: NOW, startTime: '17:30', endTime: '18:15' })
+  assert.match(ics, /DTSTART;TZID=Europe\/Berlin:20260203T173000/)
+  assert.match(ics, /DTEND;TZID=Europe\/Berlin:20260203T181500/)
+})
+
+test('no VALARM without a reminder', () => {
+  assert.ok(!buildIcs(EVENT, { now: NOW }).includes('VALARM'))
+})
+
+test('relative reminders map to TRIGGER durations', () => {
+  const trigger = (reminder) => /TRIGGER:(.+)\r\n/.exec(buildIcs(EVENT, { now: NOW, reminder }))[1]
+  assert.equal(trigger({ type: 'before', amount: 30, unit: 'minutes' }), '-PT30M')
+  assert.equal(trigger({ type: 'before', amount: 2, unit: 'hours' }), '-PT2H')
+  assert.equal(trigger({ type: 'before', amount: 1, unit: 'days' }), '-P1D')
+})
+
+test('evening-before reminder is relative to the start time', () => {
+  const ics = buildIcs(EVENT, { now: NOW, startTime: '06:00', endTime: '07:00', reminder: { type: 'evening-before', time: '18:00' } })
+  assert.match(ics, /TRIGGER:-PT720M\r\n/)
+  assert.match(ics, /BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Graue Tonne/)
+})
+
+test('parseReminder handles CLI specs and rejects garbage', () => {
+  assert.equal(parseReminder('none'), null)
+  assert.deepEqual(parseReminder('2h'), { type: 'before', amount: 2, unit: 'hours' })
+  assert.equal(parseReminder('evening@19:30').time, '19:30')
+  assert.throws(() => parseReminder('soon'), /Ungültige Erinnerung/)
+  assert.throws(() => parseReminder('99d'), /28 Tage/)
+  assert.throws(() => parseReminder('evening@25:00'), /Uhrzeit/)
 })
 
 test('escapeText and foldLine follow RFC 5545', () => {
