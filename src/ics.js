@@ -4,7 +4,8 @@ const BIN_NAMES = {
   blue: 'Blaue Tonne',
   yellow: 'Gelbe Tonne',
   brown: 'Braune Tonne',
-  wertstoff: 'Wertstoff Tonne'
+  wertstoff: 'Wertstoff Tonne',
+  xmastree: 'Tannenbaum'
 }
 
 export const DEFAULT_START_TIME = '06:00'
